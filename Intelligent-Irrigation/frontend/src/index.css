@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+/* Design tokens — Intelligent Irrigation */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-canvas: #f4f5ef;
+  --color-surface: #ffffff;
+  --color-line: #e3e6db;
+  --color-ink: #17251b;
+  --color-muted: #5d6a5f;
+  --color-faint: #8a958b;
+
+  --color-leaf-50: #eef6f0;
+  --color-leaf-100: #d7ebdd;
+  --color-leaf-200: #aed6bb;
+  --color-leaf-400: #4f9f6b;
+  --color-leaf-500: #2f7d4a;
+  --color-leaf-600: #24653b;
+  --color-leaf-700: #1f5232;
+  --color-leaf-900: #12291b;
+
+  --color-water-50: #e9f3fa;
+  --color-water-500: #2b7fb8;
+  --color-water-700: #1d5d89;
+
+  --color-soil-50: #fbf3e2;
+  --color-soil-500: #c2841a;
+  --color-soil-700: #8a5c0f;
+
+  --color-alert-50: #fbebe7;
+  --color-alert-500: #c2412d;
+  --color-alert-700: #8f2c1e;
+
+  --shadow-card: 0 1px 2px rgb(23 37 27 / 0.04), 0 1px 3px rgb(23 37 27 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
+  ::selection {
+    @apply bg-leaf-100;
+  }
+}
