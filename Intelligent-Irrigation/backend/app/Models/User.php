@@ -2,31 +2,51 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/**
+ * UML: Utilisateur, specialised by `role` into Agriculteur / Administrateur.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'nom', 'prenom', 'email', 'password', 'telephone', 'role', 'actif',
+        'nom_exploitation', 'adresse', 'niveau_acces',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
+            'actif' => 'boolean',
+            'niveau_acces' => 'integer',
         ];
+    }
+
+    /** UML association « possède » (Agriculteur 1 — 0..* Parcelle). */
+    public function parcelles(): HasMany
+    {
+        return $this->hasMany(Parcelle::class);
+    }
+
+    public function estAdministrateur(): bool
+    {
+        return $this->role === Role::Administrateur;
+    }
+
+    public function getNomCompletAttribute(): string
+    {
+        return trim("{$this->prenom} {$this->nom}");
     }
 }

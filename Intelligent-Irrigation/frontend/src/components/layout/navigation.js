@@ -9,9 +9,9 @@ export const navigation = [
   {
     title: 'Exploitation',
     items: [
-      { to: '/parcelles', label: 'Parcelles', icon: Map, soon: true },
-      { to: '/zones', label: "Zones d'irrigation", icon: Grid3x3, soon: true },
-      { to: '/cultures', label: 'Cultures', icon: Sprout, soon: true },
+      { to: '/parcelles', label: 'Parcelles', icon: Map },
+      { to: '/zones', label: "Zones d'irrigation", icon: Grid3x3 },
+      { to: '/cultures', label: 'Cultures', icon: Sprout },
     ],
   },
   {

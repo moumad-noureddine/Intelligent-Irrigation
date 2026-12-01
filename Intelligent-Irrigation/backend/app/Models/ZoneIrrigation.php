@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\TypeIrrigation;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/** Irrigation zone (sector of a plot) — documented extension of the UML model. */
+class ZoneIrrigation extends Model
+{
+    use HasFactory;
+
+    protected $table = 'zones_irrigation';
+
+    protected $fillable = ['parcelle_id', 'nom', 'superficie', 'type_irrigation', 'description'];
+
+    protected function casts(): array
+    {
+        return [
+            'superficie' => 'float',
+            'type_irrigation' => TypeIrrigation::class,
+        ];
+    }
+
+    public function parcelle(): BelongsTo
+    {
+        return $this->belongsTo(Parcelle::class);
+    }
+
+    public function capteurs(): HasMany
+    {
+        return $this->hasMany(Capteur::class, 'zone_id');
+    }
+
+    public function electrovannes(): HasMany
+    {
+        return $this->hasMany(Electrovanne::class, 'zone_id');
+    }
+
+    public function cultures(): HasMany
+    {
+        return $this->hasMany(Culture::class, 'zone_id');
+    }
+}

@@ -1,8 +1,5 @@
-# — Initialisation du projet
-**Objectifs** : poser le socle React + Laravel + MySQL.
-**Implémenté** : projet Laravel 13 configuré pour MySQL (`.env.example`, CORS via `FRONTEND_URL`), route `GET /api/health` (état API + connexion BD), API uniquement (racine `/` = description JSON) ; application React 19 / Vite / Tailwind 4 / React Router 7 avec mise en page (barre latérale responsive, barre supérieure), tableau de bord affichant l'état de l'API, pages « en cours de développement », page 404, palette et typographie du projet.
-**Fichiers clés** : `backend/app/Http/Controllers/Api/HealthController.php`, `backend/routes/api.php`, `frontend/src/layouts/AppLayout.jsx`, `frontend/src/components/layout/*`, `frontend/src/services/http.js`.
-**Base de données** : tables Laravel par défaut (users, cache, jobs). **API** : `GET /api/health`.
-**Limites** : aucun module métier, pas d'authentification.
-**Lancer** : `cd backend && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate && php artisan serve` puis `cd frontend && npm install && cp .env.example .env && npm run dev` (http://localhost:5173). PHP ≥ 8.4.1, MySQL 8, Node 22.
-**Tests** : `php artisan test` (3 tests, exécutés avec succès).
+# Day2 — Base de données et premières routes API
+**Implémenté** : migrations `users` (héritage Agriculteur/Administrateur par colonne `role`), `parcelles`, `zones_irrigation`, `cultures`, `capteurs`, `mesures`, `electrovannes` avec clés étrangères (cascade / set null) et index ; énumérations PHP fidèles à l'UML ; modèles Eloquent et relations (dont `hasManyThrough` Parcelle→Capteurs/Électrovannes) ; API Resources ; seeder de démonstration réaliste (Souss-Massa : 3 utilisateurs, 6 parcelles, 8 zones, 8 cultures, 15 capteurs, 9 électrovannes, 7 jours de mesures **générées**, marquées `simulation`) ; front : listes Parcelles, Zones, Cultures alimentées par l'API, compteurs du tableau de bord, hook `useFetch`, composants DataTable/Badge/ErrorState.
+**API ajoutée** (publique temporairement) : `GET /api/parcelles`, `/parcelles/{id}`, `/zones`, `/zones/{id}`, `/cultures`.
+**Limites** : lecture seule, routes non protégées (corrigé au Day3).
+**Lancer** : comme Day1 + `php artisan migrate --seed`. **Tests** : 6 tests OK.

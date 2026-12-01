@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Activity, Database, Server, Sprout } from 'lucide-react'
+import { Activity, Database, Grid3x3, Map, Server, Sprout } from 'lucide-react'
 import PageHeader from '@/components/ui/PageHeader.jsx'
 import { Card, CardHeader } from '@/components/ui/Card.jsx'
 import Spinner from '@/components/ui/Spinner.jsx'
 import { fetchHealth } from '@/services/healthService.js'
 import { API_URL } from '@/config/app.js'
+import { parcellesService } from '@/services/parcellesService.js'
+import { zonesService } from '@/services/zonesService.js'
+import { culturesService } from '@/services/culturesService.js'
 
 const roadmap = [
-  { day: 'Jour 2', label: 'Base de données, modèles et premières routes API' },
   { day: 'Jour 3', label: 'Authentification et routes protégées' },
   { day: 'Jour 4', label: 'CRUD parcelles, zones et cultures' },
   { day: 'Jour 5', label: 'Capteurs, programmation et opérations' },
@@ -16,20 +18,42 @@ const roadmap = [
 export default function DashboardPage() {
   const [health, setHealth] = useState(null)
   const [error, setError] = useState(null)
+  const [counts, setCounts] = useState(null)
 
   useEffect(() => {
     fetchHealth()
       .then(setHealth)
       .catch((e) => setError(e.response?.data ?? { message: e.message }))
+    Promise.all([parcellesService.list(), zonesService.list(), culturesService.list()])
+      .then(([p, z, c]) => setCounts({ parcelles: p.length, zones: z.length, cultures: c.length }))
+      .catch(() => setCounts(null))
   }, [])
 
   return (
     <>
       <PageHeader
-        eyebrow="Jour 1 — initialisation"
+        eyebrow="Jour 2 — base de données"
         title="Tableau de bord"
-        description="Socle de l'application : navigation, mise en page et connexion à l'API Laravel."
+        description="Données lues depuis MySQL via les premières routes de l'API Laravel."
       />
+
+      <div className="mb-5 grid gap-4 sm:grid-cols-3">
+        {[
+          { icon: Map, label: 'Parcelles', value: counts?.parcelles },
+          { icon: Grid3x3, label: "Zones d'irrigation", value: counts?.zones },
+          { icon: Sprout, label: 'Cultures', value: counts?.cultures },
+        ].map(({ icon: Icon, label, value }) => (
+          <Card key={label} className="flex items-center gap-4 p-5">
+            <div className="flex size-11 items-center justify-center rounded-lg bg-leaf-50 text-leaf-600">
+              <Icon className="size-5" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted">{label}</p>
+              <p className="font-mono text-2xl font-medium">{value ?? '—'}</p>
+            </div>
+          </Card>
+        ))}
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="lg:col-span-2">

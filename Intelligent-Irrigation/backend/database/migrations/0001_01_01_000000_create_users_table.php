@@ -7,16 +7,27 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * UML: Utilisateur (abstract) specialised into Agriculteur and Administrateur.
+     * Implemented as single-table inheritance: `role` discriminates the subtype,
+     * role-specific attributes are nullable columns.
      */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('nom', 100);
+            $table->string('prenom', 100);
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('telephone', 30)->nullable();
+            $table->enum('role', ['agriculteur', 'administrateur'])->default('agriculteur');
+            $table->boolean('actif')->default(true);
+            // Agriculteur
+            $table->string('nom_exploitation', 150)->nullable();
+            $table->string('adresse')->nullable();
+            // Administrateur
+            $table->unsignedTinyInteger('niveau_acces')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -37,9 +48,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');
