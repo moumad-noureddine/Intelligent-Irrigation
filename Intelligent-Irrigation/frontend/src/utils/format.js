@@ -16,3 +16,10 @@ export function errorMessage(error) {
   if (!error.response) return "Impossible de joindre l'API Laravel. Vérifiez que le serveur est démarré."
   return error.response.data?.message ?? `Erreur ${error.response.status}`
 }
+
+/** Map a Laravel 422 response to { field: firstMessage }. */
+export function fieldErrors(error) {
+  const errors = error?.response?.status === 422 ? error.response.data.errors : null
+  if (!errors) return {}
+  return Object.fromEntries(Object.entries(errors).map(([field, messages]) => [field, messages[0]]))
+}

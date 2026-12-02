@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TypeIrrigation;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,5 +44,11 @@ class ZoneIrrigation extends Model
     public function cultures(): HasMany
     {
         return $this->hasMany(Culture::class, 'zone_id');
+    }
+
+    /** Restrict the query to zones of plots owned by the given user. */
+    public function scopeAppartenantA(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('parcelle', fn (Builder $q) => $q->where('user_id', $user->id));
     }
 }

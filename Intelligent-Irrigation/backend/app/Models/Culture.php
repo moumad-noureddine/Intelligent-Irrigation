@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatutCulture;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -37,5 +38,11 @@ class Culture extends Model
     public function zone(): BelongsTo
     {
         return $this->belongsTo(ZoneIrrigation::class, 'zone_id');
+    }
+
+    /** Restrict the query to crops of plots owned by the given user. */
+    public function scopeAppartenantA(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('parcelle', fn (Builder $q) => $q->where('user_id', $user->id));
     }
 }

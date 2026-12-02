@@ -1,5 +1,5 @@
-# Day2 — Base de données et premières routes API
-**Implémenté** : migrations `users` (héritage Agriculteur/Administrateur par colonne `role`), `parcelles`, `zones_irrigation`, `cultures`, `capteurs`, `mesures`, `electrovannes` avec clés étrangères (cascade / set null) et index ; énumérations PHP fidèles à l'UML ; modèles Eloquent et relations (dont `hasManyThrough` Parcelle→Capteurs/Électrovannes) ; API Resources ; seeder de démonstration réaliste (Souss-Massa : 3 utilisateurs, 6 parcelles, 8 zones, 8 cultures, 15 capteurs, 9 électrovannes, 7 jours de mesures **générées**, marquées `simulation`) ; front : listes Parcelles, Zones, Cultures alimentées par l'API, compteurs du tableau de bord, hook `useFetch`, composants DataTable/Badge/ErrorState.
-**API ajoutée** (publique temporairement) : `GET /api/parcelles`, `/parcelles/{id}`, `/zones`, `/zones/{id}`, `/cultures`.
-**Limites** : lecture seule, routes non protégées (corrigé au Day3).
-**Lancer** : comme Day1 + `php artisan migrate --seed`. **Tests** : 6 tests OK.
+# Day3 — Authentification
+**Implémenté** : Laravel Sanctum (jetons personnels Bearer, expiration 7 jours), `AuthController` (register, login, me, logout), Form Requests de validation, refus des comptes désactivés, limitation 10 tentatives/min, réponses 401 JSON ; données restreintes au propriétaire (scopes `appartenantA` + policies) ; front : `AuthContext`, stockage du jeton, intercepteurs Axios (jeton, 401 → déconnexion), `ProtectedRoute`/`GuestRoute`, pages Connexion et Inscription (photo de verger), menu utilisateur avec déconnexion.
+**BD** : table `personal_access_tokens`. **API** : `POST /api/auth/register|login|logout`, `GET /api/auth/me` ; routes métier protégées par `auth:sanctum`.
+**Comptes** : `agriculteur@irrigation.test` / `password`.
+**Limites** : pas encore de création/modification de données. **Tests** : 13 tests OK.

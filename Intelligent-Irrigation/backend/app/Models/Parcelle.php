@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatutParcelle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -55,5 +56,11 @@ class Parcelle extends Model
     public function electrovannes(): HasManyThrough
     {
         return $this->hasManyThrough(Electrovanne::class, ZoneIrrigation::class, 'parcelle_id', 'zone_id');
+    }
+
+    /** Restrict the query to the plots owned by the given user. */
+    public function scopeAppartenantA(Builder $query, User $user): Builder
+    {
+        return $query->where('user_id', $user->id);
     }
 }

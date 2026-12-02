@@ -10,7 +10,6 @@ import { zonesService } from '@/services/zonesService.js'
 import { culturesService } from '@/services/culturesService.js'
 
 const roadmap = [
-  { day: 'Jour 3', label: 'Authentification et routes protégées' },
   { day: 'Jour 4', label: 'CRUD parcelles, zones et cultures' },
   { day: 'Jour 5', label: 'Capteurs, programmation et opérations' },
 ]
@@ -32,7 +31,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Jour 2 — base de données"
+        eyebrow="Jour 3 — authentification"
         title="Tableau de bord"
         description="Données lues depuis MySQL via les premières routes de l'API Laravel."
       />
