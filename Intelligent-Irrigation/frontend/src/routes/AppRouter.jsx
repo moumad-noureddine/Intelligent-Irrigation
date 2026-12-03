@@ -9,6 +9,7 @@ import DashboardPage from '@/pages/DashboardPage.jsx'
 import ModulePlaceholderPage from '@/pages/ModulePlaceholderPage.jsx'
 import NotFoundPage from '@/pages/NotFoundPage.jsx'
 import ParcellesPage from '@/pages/ParcellesPage.jsx'
+import ParcelleDetailPage from '@/pages/ParcelleDetailPage.jsx'
 import ZonesPage from '@/pages/ZonesPage.jsx'
 import CulturesPage from '@/pages/CulturesPage.jsx'
 
@@ -32,6 +33,7 @@ export default function AppRouter() {
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="parcelles" element={<ParcellesPage />} />
+        <Route path="parcelles/:id" element={<ParcelleDetailPage />} />
         <Route path="zones" element={<ZonesPage />} />
         <Route path="cultures" element={<CulturesPage />} />
         {upcoming.map(([path, title]) => (

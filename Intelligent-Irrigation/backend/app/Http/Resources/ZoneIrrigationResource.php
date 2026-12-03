@@ -22,6 +22,14 @@ class ZoneIrrigationResource extends JsonResource
             'capteurs_count' => $this->whenCounted('capteurs'),
             'electrovannes_count' => $this->whenCounted('electrovannes'),
             'cultures_count' => $this->whenCounted('cultures'),
+            'capteurs' => $this->whenLoaded('capteurs', fn () => $this->capteurs->map(fn ($c) => [
+                'id' => $c->id, 'reference' => $c->reference, 'type' => $c->type->value,
+                'type_label' => $c->type->label(), 'unite' => $c->unite, 'etat' => $c->etat->value,
+            ])),
+            'electrovannes' => $this->whenLoaded('electrovannes', fn () => $this->electrovannes->map(fn ($v) => [
+                'id' => $v->id, 'reference' => $v->reference, 'debit_nominal' => $v->debit_nominal, 'etat' => $v->etat->value,
+            ])),
+            'cultures' => CultureResource::collection($this->whenLoaded('cultures')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

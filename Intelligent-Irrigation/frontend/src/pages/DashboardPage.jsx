@@ -10,8 +10,8 @@ import { zonesService } from '@/services/zonesService.js'
 import { culturesService } from '@/services/culturesService.js'
 
 const roadmap = [
-  { day: 'Jour 4', label: 'CRUD parcelles, zones et cultures' },
   { day: 'Jour 5', label: 'Capteurs, programmation et opérations' },
+  { day: 'Jour 6', label: 'Docker, statistiques et notifications' },
 ]
 
 export default function DashboardPage() {
@@ -23,15 +23,15 @@ export default function DashboardPage() {
     fetchHealth()
       .then(setHealth)
       .catch((e) => setError(e.response?.data ?? { message: e.message }))
-    Promise.all([parcellesService.list(), zonesService.list(), culturesService.list()])
-      .then(([p, z, c]) => setCounts({ parcelles: p.length, zones: z.length, cultures: c.length }))
+    Promise.all([parcellesService.list({ per_page: 1 }), zonesService.list({ per_page: 1 }), culturesService.list({ per_page: 1 })])
+      .then(([p, z, c]) => setCounts({ parcelles: p.meta.total, zones: z.meta.total, cultures: c.meta.total }))
       .catch(() => setCounts(null))
   }, [])
 
   return (
     <>
       <PageHeader
-        eyebrow="Jour 3 — authentification"
+        eyebrow="Jour 4 — gestion de l'exploitation"
         title="Tableau de bord"
         description="Données lues depuis MySQL via les premières routes de l'API Laravel."
       />
