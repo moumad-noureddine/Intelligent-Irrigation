@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AppartientAUnAgriculteur;
 use App\Enums\StatutCulture;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Crop grown on a plot (promotion of the UML attribute Parcelle.culture). */
 class Culture extends Model
 {
-    use HasFactory;
+    use AppartientAUnAgriculteur, HasFactory;
 
     protected $table = 'cultures';
 
@@ -44,5 +45,10 @@ class Culture extends Model
     public function scopeAppartenantA(Builder $query, User $user): Builder
     {
         return $query->whereHas('parcelle', fn (Builder $q) => $q->where('user_id', $user->id));
+    }
+
+    public function proprietaireId(): ?int
+    {
+        return $this->parcelle?->user_id;
     }
 }

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Map, Grid3x3, Sprout, Radio, CalendarClock, Droplets, BarChart3 } from 'lucide-react'
+import { LayoutDashboard, Map, Grid3x3, Sprout, Radio, CalendarClock, Droplets, BarChart3, ToggleRight, Bell } from 'lucide-react'
 
 /** Sidebar entries. Modules not yet implemented are flagged `soon`. */
 export const navigation = [
@@ -17,9 +17,16 @@ export const navigation = [
   {
     title: 'Irrigation',
     items: [
-      { to: '/capteurs', label: 'Capteurs', icon: Radio, soon: true },
-      { to: '/programmations', label: 'Programmations', icon: CalendarClock, soon: true },
-      { to: '/operations', label: 'Opérations', icon: Droplets, soon: true },
+      { to: '/capteurs', label: 'Capteurs', icon: Radio },
+      { to: '/electrovannes', label: 'Électrovannes', icon: ToggleRight },
+      { to: '/programmations', label: 'Programmations', icon: CalendarClock },
+      { to: '/operations', label: 'Opérations', icon: Droplets },
+    ],
+  },
+  {
+    title: 'Supervision',
+    items: [
+      { to: '/alertes', label: 'Alertes', icon: Bell },
       { to: '/statistiques', label: 'Statistiques', icon: BarChart3, soon: true },
     ],
   },

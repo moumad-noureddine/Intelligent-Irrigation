@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AppartientAUnAgriculteur;
 use App\Enums\TypeIrrigation;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Irrigation zone (sector of a plot) — documented extension of the UML model. */
 class ZoneIrrigation extends Model
 {
-    use HasFactory;
+    use AppartientAUnAgriculteur, HasFactory;
 
     protected $table = 'zones_irrigation';
 
@@ -50,5 +51,15 @@ class ZoneIrrigation extends Model
     public function scopeAppartenantA(Builder $query, User $user): Builder
     {
         return $query->whereHas('parcelle', fn (Builder $q) => $q->where('user_id', $user->id));
+    }
+
+    public function programmations(): HasMany
+    {
+        return $this->hasMany(Programmation::class, 'zone_id');
+    }
+
+    public function proprietaireId(): ?int
+    {
+        return $this->parcelle?->user_id;
     }
 }

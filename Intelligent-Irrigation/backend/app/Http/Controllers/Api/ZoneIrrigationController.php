@@ -42,7 +42,7 @@ class ZoneIrrigationController extends Controller
         Gate::authorize('view', $zone);
 
         return new ZoneIrrigationResource($zone
-            ->load(['parcelle', 'capteurs', 'electrovannes', 'cultures'])
+            ->load(['parcelle', 'capteurs.derniereMesure', 'electrovannes.sessionEnCours', 'cultures', 'programmations.electrovannes'])
             ->loadCount(['capteurs', 'electrovannes', 'cultures']));
     }
 

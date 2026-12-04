@@ -12,13 +12,15 @@ import ParcellesPage from '@/pages/ParcellesPage.jsx'
 import ParcelleDetailPage from '@/pages/ParcelleDetailPage.jsx'
 import ZonesPage from '@/pages/ZonesPage.jsx'
 import CulturesPage from '@/pages/CulturesPage.jsx'
+import ZoneDetailPage from '@/pages/ZoneDetailPage.jsx'
+import CapteursPage from '@/pages/CapteursPage.jsx'
+import CapteurDetailPage from '@/pages/CapteurDetailPage.jsx'
+import ElectrovannesPage from '@/pages/ElectrovannesPage.jsx'
+import ProgrammationsPage from '@/pages/ProgrammationsPage.jsx'
+import OperationsPage from '@/pages/OperationsPage.jsx'
+import AlertesPage from '@/pages/AlertesPage.jsx'
 
-const upcoming = [
-  ['capteurs', 'Capteurs'],
-  ['programmations', 'Programmations'],
-  ['operations', 'Opérations'],
-  ['statistiques', 'Statistiques'],
-]
+const upcoming = [['statistiques', 'Statistiques']]
 
 export default function AppRouter() {
   return (
@@ -35,7 +37,14 @@ export default function AppRouter() {
         <Route path="parcelles" element={<ParcellesPage />} />
         <Route path="parcelles/:id" element={<ParcelleDetailPage />} />
         <Route path="zones" element={<ZonesPage />} />
+        <Route path="zones/:id" element={<ZoneDetailPage />} />
         <Route path="cultures" element={<CulturesPage />} />
+        <Route path="capteurs" element={<CapteursPage />} />
+        <Route path="capteurs/:id" element={<CapteurDetailPage />} />
+        <Route path="electrovannes" element={<ElectrovannesPage />} />
+        <Route path="programmations" element={<ProgrammationsPage />} />
+        <Route path="operations" element={<OperationsPage />} />
+        <Route path="alertes" element={<AlertesPage />} />
         {upcoming.map(([path, title]) => (
           <Route key={path} path={path} element={<ModulePlaceholderPage title={title} />} />
         ))}

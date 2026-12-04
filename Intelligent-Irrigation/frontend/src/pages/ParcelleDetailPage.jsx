@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Grid3x3, MapPin, Pencil, Plus, Sprout, Trash2 } from 'lucide-react'
+import { ArrowLeft, Gauge, Grid3x3, MapPin, Pencil, Plus, Sprout, Trash2 } from 'lucide-react'
 import PageHeader from '@/components/ui/PageHeader.jsx'
 import { Card, CardHeader } from '@/components/ui/Card.jsx'
 import Badge from '@/components/ui/Badge.jsx'
@@ -12,6 +12,9 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.jsx'
 import ParcelleFormModal from '@/features/parcelles/ParcelleFormModal.jsx'
 import ZoneFormModal from '@/features/zones/ZoneFormModal.jsx'
 import CultureFormModal from '@/features/cultures/CultureFormModal.jsx'
+import SeuilFormModal from '@/features/seuils/SeuilFormModal.jsx'
+import RowActions from '@/components/ui/RowActions.jsx'
+import { seuilsService } from '@/services/seuilsService.js'
 import useFetch from '@/hooks/useFetch.js'
 import { useToast } from '@/contexts/ToastContext.jsx'
 import { parcellesService } from '@/services/parcellesService.js'
@@ -23,7 +26,9 @@ export default function ParcelleDetailPage() {
   const navigate = useNavigate()
   const notify = useToast()
   const { data: p, loading, error, reload } = useFetch(() => parcellesService.get(id), [id])
-  const [modal, setModal] = useState(null) // 'edit' | 'zone' | 'culture' | 'delete'
+  const [modal, setModal] = useState(null) // 'edit' | 'zone' | 'culture' | 'delete' | 'seuil'
+  const [seuil, setSeuil] = useState(null)
+  const seuils = useFetch(() => seuilsService.list({ parcelle_id: id }).then((r) => r.data), [id])
 
   if (error) return <Card><ErrorState error={error} onRetry={reload} /></Card>
   if (loading && !p) return <div className="flex justify-center py-20"><Spinner /></div>
@@ -69,7 +74,7 @@ export default function ParcelleDetailPage() {
               {p.zones.map((z) => (
                 <li key={z.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
                   <div>
-                    <p className="text-sm font-medium">{z.nom}</p>
+                    <Link to={`/zones/${z.id}`} className="text-sm font-medium hover:text-leaf-600 hover:underline">{z.nom}</Link>
                     <p className="text-xs text-muted">{z.type_irrigation_label} · {formatNumber(z.superficie, 2)} ha</p>
                   </div>
                   <p className="text-xs text-muted">{z.capteurs_count} capteur(s) · {z.electrovannes_count} vanne(s)</p>
@@ -99,6 +104,25 @@ export default function ParcelleDetailPage() {
         </Card>
       </div>
 
+      <Card className="mt-5">
+        <CardHeader title="Seuils d'irrigation" subtitle="Plages acceptables des mesures ; hors plage → alerte, sol trop sec → irrigation automatique." action={<Button size="sm" variant="secondary" icon={Plus} onClick={() => { setSeuil(null); setModal('seuil') }}>Seuil</Button>} />
+        {!seuils.data?.length ? (
+          <EmptyState icon={Gauge} title="Aucun seuil configuré" />
+        ) : (
+          <ul className="divide-y divide-line">
+            {seuils.data.map((s) => (
+              <li key={s.id} className="flex items-center gap-4 px-5 py-3">
+                <p className="flex-1 text-sm font-medium">{s.grandeur_label}</p>
+                <p className="font-mono text-sm">{s.valeur_min} – {s.valeur_max} {s.unite}</p>
+                <Badge tone={s.actif ? 'green' : 'gray'}>{s.actif ? 'Actif' : 'Inactif'}</Badge>
+                <RowActions onEdit={() => { setSeuil(s); setModal('seuil') }} onDelete={async () => { await seuilsService.remove(s.id); notify('Seuil supprimé.'); seuils.reload() }} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {modal === 'seuil' && <SeuilFormModal parcelleId={p.id} seuil={seuil} onClose={close} onSaved={() => { close(); notify('Seuil enregistré.'); seuils.reload() }} />}
       {modal === 'edit' && <ParcelleFormModal open parcelle={p} onClose={close} onSaved={saved('Parcelle mise à jour.')} />}
       {modal === 'zone' && <ZoneFormModal open parcelleId={p.id} onClose={close} onSaved={saved('Zone créée.')} />}
       {modal === 'culture' && <CultureFormModal open parcelleId={p.id} onClose={close} onSaved={saved('Culture enregistrée.')} />}

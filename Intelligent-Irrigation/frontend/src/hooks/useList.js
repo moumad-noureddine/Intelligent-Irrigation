@@ -11,5 +11,5 @@ export default function useList(fetcher, initial = {}) {
 
   const setParam = (key, value) => setParams((p) => ({ ...p, [key]: value, page: key === 'page' ? value : 1 }))
 
-  return { rows: data?.data ?? [], meta: data?.meta, params, setParam, setParams, loading, error, reload }
+  return { rows: data?.data ?? [], meta: data?.meta, raw: data, params, setParam, setParams, loading, error, reload }
 }

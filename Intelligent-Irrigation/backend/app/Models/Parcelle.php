@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AppartientAUnAgriculteur;
 use App\Enums\StatutParcelle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 /** UML: Parcelle. */
 class Parcelle extends Model
 {
-    use HasFactory;
+    use AppartientAUnAgriculteur, HasFactory;
 
     protected $table = 'parcelles';
 
@@ -62,5 +63,35 @@ class Parcelle extends Model
     public function scopeAppartenantA(Builder $query, User $user): Builder
     {
         return $query->where('user_id', $user->id);
+    }
+
+    /** UML composition Parcelle ◆ SeuilIrrigation. */
+    public function seuils(): HasMany
+    {
+        return $this->hasMany(SeuilIrrigation::class);
+    }
+
+    public function alertes(): HasMany
+    {
+        return $this->hasMany(Alerte::class);
+    }
+
+    /** UML operation humiditeMoyenne(): Float — mean of the latest soil-moisture readings. */
+    public function humiditeMoyenne(): ?float
+    {
+        $valeurs = $this->capteurs()
+            ->where('type', 'HUMIDITE_SOL')
+            ->where('etat', 'ACTIF')
+            ->with('derniereMesure')
+            ->get()
+            ->pluck('derniereMesure.valeur')
+            ->filter(fn ($v) => $v !== null);
+
+        return $valeurs->isEmpty() ? null : round($valeurs->avg(), 1);
+    }
+
+    public function proprietaireId(): ?int
+    {
+        return $this->user_id;
     }
 }

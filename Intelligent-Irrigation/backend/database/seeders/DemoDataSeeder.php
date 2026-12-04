@@ -172,7 +172,9 @@ class DemoDataSeeder extends Seeder
     private function historique(Capteur $capteur): void
     {
         $rows = [];
-        $humidite = 38 + mt_rand(0, 60) / 10;
+        $humidite = 40 + mt_rand(0, 60) / 10;
+        // One zone was not irrigated during the last two days: its readings drop below threshold.
+        $sec = $capteur->zone->nom === 'Bloc Clémentiniers';
         $start = now()->subDays(7)->startOfHour();
 
         for ($t = $start->copy(); $t->lte(now()); $t->addHours(3)) {
@@ -180,9 +182,9 @@ class DemoDataSeeder extends Seeder
             $diurne = sin(($h - 9) / 24 * 2 * M_PI); // peak around 15:00
 
             $valeur = match ($capteur->type) {
-                TypeCapteur::HumiditeSol => $humidite = ($h === 6 && $humidite < 30)
-                    ? $humidite + 14 + mt_rand(0, 40) / 10        // morning irrigation refill
-                    : max(18, $humidite - 0.6 - max(0, $diurne) * 0.9 - mt_rand(0, 5) / 10),
+                TypeCapteur::HumiditeSol => $humidite = ($h === 6 && $humidite < 45 && ! ($sec && $t->gt(now()->subDays(2))))
+                    ? $humidite + 12 + mt_rand(0, 40) / 10        // morning irrigation refill
+                    : max(15, $humidite - 0.9 - max(0, $diurne) * 1.2 - mt_rand(0, 5) / 10),
                 TypeCapteur::Temperature => 19 + 8 * $diurne + mt_rand(-10, 10) / 10,
                 TypeCapteur::HumiditeAir => 62 - 18 * $diurne + mt_rand(-30, 30) / 10,
                 TypeCapteur::Debit => in_array($h, [6, 9], true) ? 40 + mt_rand(0, 60) / 10 : 0,

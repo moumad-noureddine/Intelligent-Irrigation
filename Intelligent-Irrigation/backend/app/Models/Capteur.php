@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AppartientAUnAgriculteur;
 use App\Enums\EtatEquipement;
 use App\Enums\TypeCapteur;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /** UML: Capteur. */
 class Capteur extends Model
 {
-    use HasFactory;
+    use AppartientAUnAgriculteur, HasFactory;
 
     protected $table = 'capteurs';
 
@@ -55,5 +56,10 @@ class Capteur extends Model
     public function scopeAppartenantA(Builder $query, User $user): Builder
     {
         return $query->whereHas('zone.parcelle', fn (Builder $q) => $q->where('user_id', $user->id));
+    }
+
+    public function proprietaireId(): ?int
+    {
+        return $this->zone?->parcelle?->user_id;
     }
 }

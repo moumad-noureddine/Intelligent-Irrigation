@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** UML: Mesure — a value produced by a sensor (simulated or entered manually). */
 class Mesure extends Model
@@ -23,5 +24,10 @@ class Mesure extends Model
     public function capteur(): BelongsTo
     {
         return $this->belongsTo(Capteur::class);
+    }
+
+    public function alertes(): HasMany
+    {
+        return $this->hasMany(Alerte::class);
     }
 }

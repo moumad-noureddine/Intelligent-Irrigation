@@ -1,4 +1,5 @@
 import { Grid3x3, Plus } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import PageHeader from '@/components/ui/PageHeader.jsx'
 import { Card } from '@/components/ui/Card.jsx'
 import DataTable from '@/components/ui/DataTable.jsx'
@@ -20,6 +21,7 @@ import { TYPES_IRRIGATION } from '@/utils/labels.js'
 
 export default function ZonesPage() {
   const notify = useToast()
+  const navigate = useNavigate()
   const list = useList(zonesService.list)
   const modals = useCrudModals()
   const { data: parcelles } = useFetch(() => parcellesService.options())
@@ -54,7 +56,7 @@ export default function ZonesPage() {
             {TYPES_IRRIGATION.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </FilterSelect>
         </Toolbar>
-        <DataTable columns={columns} rows={list.rows} loading={list.loading} error={list.error} onRetry={list.reload} empty={{ icon: Grid3x3, title: 'Aucune zone' }} />
+        <DataTable onRowClick={(z) => navigate(`/zones/${z.id}`)} columns={columns} rows={list.rows} loading={list.loading} error={list.error} onRetry={list.reload} empty={{ icon: Grid3x3, title: 'Aucune zone' }} />
         <Pagination meta={list.meta} onPage={(p) => list.setParam('page', p)} />
       </Card>
 
