@@ -9,10 +9,12 @@ use App\Enums\NiveauGravite;
 use App\Enums\StatutSession;
 use App\Enums\TypeAlerte;
 use App\Enums\TypeCapteur;
+use App\Contracts\IServiceNotification;
 use App\Exceptions\IrrigationException;
 use App\Models\Alerte;
 use App\Models\Electrovanne;
 use App\Models\Mesure;
+use App\Models\Notification;
 use App\Models\Parcelle;
 use App\Models\Programmation;
 use App\Models\SessionIrrigation;
@@ -28,11 +30,18 @@ use Illuminate\Support\Facades\DB;
  */
 class MoteurIrrigation
 {
+    /** UML dependencies «use» IServiceMeteo (through ServiceMeteo) and IServiceNotification. */
+    public function __construct(
+        private readonly ServiceMeteo $meteo,
+        private readonly IServiceNotification $serviceNotification,
+    ) {
+    }
+
     /**
      * UML executerCycle(): one pass of the engine, run every minute by the
      * Laravel scheduler (actor « Planificateur ») or on demand.
      *
-     * @return array{terminees:int, programmees:int, automatiques:int}
+     * @return array{terminees:int, programmees:int, automatiques:int, rappels:int}
      */
     public function executerCycle(?Carbon $now = null): array
     {
@@ -42,17 +51,27 @@ class MoteurIrrigation
             'terminees' => $this->terminerSessionsEchues($now),
             'programmees' => $this->executerProgrammations($now),
             'automatiques' => $this->irrigationAutomatique(),
+            'rappels' => $this->rappelerProgrammations($now),
         ];
     }
 
     /**
      * UML evaluerParcelle(p): Boolean — true when at least one active
-     * soil-moisture sensor of the plot reads below the plot threshold.
-     * (Zones are irrigated separately, so a plot-wide mean would hide a dry zone.)
+     * soil-moisture sensor of the plot reads below the plot threshold AND no
+     * significant rain is forecast within 24 h (use case « Irrigation
+     * automatique » «include» « Évaluer la météo »).
      */
     public function evaluerParcelle(Parcelle $parcelle): bool
     {
-        return $this->zonesSeches($parcelle)->isNotEmpty();
+        return $this->zonesSeches($parcelle)->isNotEmpty() && ! $this->pluieAttendue($parcelle);
+    }
+
+    /** True when the forecast rain probability for the next 24 h reaches the configured threshold. */
+    public function pluieAttendue(Parcelle $parcelle): bool
+    {
+        $probabilite = $this->meteo->probabilitePluie($parcelle);
+
+        return $probabilite !== null && $probabilite >= config('irrigation.seuil_probabilite_pluie');
     }
 
     /** Zones of the plot whose latest soil-moisture reading is below the active threshold. */
@@ -123,8 +142,18 @@ class MoteurIrrigation
                 'volume_eau_litres' => $volumeLitres ?? round($vanne->debit_nominal * $minutes, 2),
             ]);
             $vanne->update(['etat' => EtatVanne::Fermee]);
+            $session->refresh();
 
-            return $session->refresh();
+            if ($statut === StatutSession::Terminee && $session->mode !== ModeIrrigation::Manuel) {
+                $vanne->loadMissing('zone');
+                $this->alerter($vanne->zone->parcelle_id, TypeAlerte::IrrigationTerminee, NiveauGravite::Info, sprintf(
+                    'Irrigation %s terminée sur %s (%s) : %s L distribués en %d min.',
+                    mb_strtolower($session->mode->label()), $vanne->zone->nom, $vanne->reference,
+                    number_format($session->volume_eau_litres, 0, ',', ' '), $session->dureeMinutes(),
+                ));
+            }
+
+            return $session;
         });
     }
 
@@ -158,12 +187,9 @@ class MoteurIrrigation
         $ecart = $bas ? $seuil->valeur_min - $mesure->valeur : $mesure->valeur - $seuil->valeur_max;
         $largeur = max(1, $seuil->valeur_max - $seuil->valeur_min);
 
-        return Alerte::create([
-            'parcelle_id' => $parcelle->id,
-            'mesure_id' => $mesure->id,
-            'type' => TypeAlerte::SeuilDepasse,
-            'gravite' => $ecart > 0.25 * $largeur ? NiveauGravite::Critique : NiveauGravite::Avertissement,
-            'message' => sprintf(
+        return $this->alerter($parcelle->id, TypeAlerte::SeuilDepasse,
+            $ecart > 0.25 * $largeur ? NiveauGravite::Critique : NiveauGravite::Avertissement,
+            sprintf(
                 '%s %s sur %s (%s) : %s %s %s seuil %s %s %s.',
                 $capteur->type->label(),
                 $bas ? 'trop basse' : 'trop élevée',
@@ -176,7 +202,54 @@ class MoteurIrrigation
                 number_format($bas ? $seuil->valeur_min : $seuil->valeur_max, 1, ',', ' '),
                 $capteur->unite,
             ),
+            $mesure->id,
+        );
+    }
+
+    /**
+     * Creates an alert and delivers a notification to the plot owner through
+     * IServiceNotification (use case « Recevoir des alertes »).
+     */
+    public function alerter(int $parcelleId, TypeAlerte $type, NiveauGravite $gravite, string $message, ?int $mesureId = null): Alerte
+    {
+        $alerte = Alerte::create([
+            'parcelle_id' => $parcelleId,
+            'mesure_id' => $mesureId,
+            'type' => $type,
+            'gravite' => $gravite,
+            'message' => $message,
+            // informational events do not need to be acknowledged
+            'acquittee' => $gravite === NiveauGravite::Info,
         ]);
+
+        $notification = Notification::create([
+            'alerte_id' => $alerte->id,
+            'user_id' => Parcelle::whereKey($parcelleId)->value('user_id'),
+            'canal' => 'PUSH',
+        ]);
+        $this->serviceNotification->envoyer($notification);
+
+        return $alerte;
+    }
+
+    /** Sends an "upcoming irrigation" notice before each scheduled occurrence. */
+    public function rappelerProgrammations(Carbon $now): int
+    {
+        $count = 0;
+        foreach (Programmation::where('actif', true)->with('zone')->get() as $p) {
+            $prochaine = $p->prochaineExecution($now);
+            if (! $prochaine || $prochaine->gt($now->copy()->addMinutes(config('irrigation.rappel_minutes')))
+                || ($p->dernier_rappel && $p->dernier_rappel->gte($prochaine))) {
+                continue;
+            }
+            $this->alerter($p->zone->parcelle_id, TypeAlerte::IrrigationProgrammee, NiveauGravite::Info, sprintf(
+                'Irrigation « %s » prévue à %s sur %s (%d min).', $p->nom, $prochaine->format('H:i'), $p->zone->nom, $p->duree_minutes,
+            ));
+            $p->update(['dernier_rappel' => $prochaine]);
+            $count++;
+        }
+
+        return $count;
     }
 
     /** Closes sessions whose planned duration has elapsed. */
@@ -228,6 +301,9 @@ class MoteurIrrigation
         Parcelle::whereHas('seuils', fn ($q) => $q->where('grandeur', TypeCapteur::HumiditeSol->value)->where('actif', true))
             ->get()
             ->each(function (Parcelle $p) use (&$count) {
+                if ($this->pluieAttendue($p)) {
+                    return; // rain expected: irrigation postponed
+                }
                 foreach ($this->zonesSeches($p) as $zone) {
                     foreach ($zone->electrovannes as $vanne) {
                         try {

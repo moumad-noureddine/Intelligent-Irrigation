@@ -10,3 +10,8 @@ export const authService = {
   /** POST /api/auth/logout */
   logout: () => http.post('/auth/logout'),
 }
+
+/** PUT /api/auth/profile */
+authService.updateProfile = (payload) => http.put('/auth/profile', payload).then((r) => r.data.data)
+/** PUT /api/auth/password */
+authService.updatePassword = (payload) => http.put('/auth/password', payload).then((r) => r.data)

@@ -41,6 +41,12 @@ class User extends Authenticatable
         return $this->hasMany(Parcelle::class);
     }
 
+    /** UML association « reçoit » Utilisateur 1 — 0..* Notification. */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
     public function estAdministrateur(): bool
     {
         return $this->role === Role::Administrateur;

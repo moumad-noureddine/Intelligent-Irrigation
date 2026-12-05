@@ -17,8 +17,17 @@ Artisan::command('capteurs:simuler', function (SimulateurCapteurs $simulateur) {
 
 Artisan::command('irrigation:cycle', function (MoteurIrrigation $moteur) {
     $r = $moteur->executerCycle();
-    $this->info("Sessions terminées : {$r['terminees']} · programmées démarrées : {$r['programmees']} · automatiques : {$r['automatiques']}");
+    $this->info("Sessions terminées : {$r['terminees']} · programmées démarrées : {$r['programmees']} · automatiques : {$r['automatiques']} · rappels : {$r['rappels']}");
 })->purpose("Exécute un cycle du moteur d'irrigation (programmations, fin de sessions, irrigation automatique).");
 
 Schedule::command('capteurs:simuler')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('irrigation:cycle')->everyMinute()->withoutOverlapping();
+
+Artisan::command('demo:seed-si-vide', function () {
+    if (\App\Models\User::query()->exists()) {
+        $this->info('Base déjà initialisée : données de démonstration non rechargées.');
+
+        return;
+    }
+    $this->call('db:seed', ['--force' => true]);
+})->purpose('Charge les données de démonstration uniquement si la base est vide (utilisé par Docker).');

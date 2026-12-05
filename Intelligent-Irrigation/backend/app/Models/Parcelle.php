@@ -90,6 +90,12 @@ class Parcelle extends Model
         return $valeurs->isEmpty() ? null : round($valeurs->avg(), 1);
     }
 
+    /** UML association « concerne » Parcelle 1 — 0..* PrevisionMeteo. */
+    public function previsionsMeteo(): HasMany
+    {
+        return $this->hasMany(PrevisionMeteo::class);
+    }
+
     public function proprietaireId(): ?int
     {
         return $this->user_id;

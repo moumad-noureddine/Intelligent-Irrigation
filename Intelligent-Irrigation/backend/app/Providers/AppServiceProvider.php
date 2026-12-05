@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Contracts\IServiceMeteo;
+use App\Contracts\IServiceNotification;
+use App\Services\Meteo\ServiceMeteoOpenMeteo;
+use App\Services\Meteo\ServiceMeteoSimule;
+use App\Services\Notification\ServiceNotificationApplication;
 use App\Models\Alerte;
 use App\Models\Capteur;
 use App\Models\Culture;
@@ -19,7 +24,11 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // UML interfaces bound to their implementations.
+        $this->app->bind(IServiceMeteo::class, fn () => config('irrigation.meteo.driver') === 'open-meteo'
+            ? new ServiceMeteoOpenMeteo
+            : new ServiceMeteoSimule);
+        $this->app->bind(IServiceNotification::class, ServiceNotificationApplication::class);
     }
 
     public function boot(): void

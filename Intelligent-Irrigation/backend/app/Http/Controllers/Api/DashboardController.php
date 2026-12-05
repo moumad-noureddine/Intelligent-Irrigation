@@ -50,7 +50,8 @@ class DashboardController extends Controller
                 'capteurs' => $capteurs->count(),
                 'capteurs_actifs' => $capteurs->filter->estEnLigne()->count(),
                 'sessions_en_cours' => (clone $sessions)->enCours()->count(),
-                'alertes_non_acquittees' => Alerte::appartenantA($user)->where('acquittee', false)->count(),
+                'alertes_non_acquittees' => Alerte::appartenantA($user)->where('acquittee', false)->where('gravite', '!=', 'INFO')->count(),
+                'notifications_non_lues' => $user->notifications()->where('lue', false)->count(),
             ],
             'humidite_sol_moyenne' => $humidites->isEmpty() ? null : round($humidites->avg(), 1),
             'consommation' => [
@@ -70,7 +71,7 @@ class DashboardController extends Controller
                 (clone $sessions)->with(['electrovanne.zone.parcelle', 'programmation'])->orderByDesc('debut')->take(5)->get()
             ),
             'alertes' => AlerteResource::collection(
-                Alerte::appartenantA($user)->where('acquittee', false)->with('parcelle')->latest()->take(5)->get()
+                Alerte::appartenantA($user)->where('acquittee', false)->where('gravite', '!=', 'INFO')->with('parcelle')->latest()->take(5)->get()
             ),
         ]);
     }

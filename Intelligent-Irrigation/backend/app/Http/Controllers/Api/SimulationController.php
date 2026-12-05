@@ -33,7 +33,7 @@ class SimulationController extends Controller
         $r = $moteur->executerCycle();
 
         return response()->json([
-            'message' => "Cycle exécuté : {$r['terminees']} session(s) terminée(s), {$r['programmees']} programmée(s) et {$r['automatiques']} automatique(s) démarrée(s).",
+            'message' => "Cycle exécuté : {$r['terminees']} session(s) terminée(s), {$r['programmees']} programmée(s) et {$r['automatiques']} automatique(s) démarrée(s), {$r['rappels']} rappel(s).",
             ...$r,
         ]);
     }

@@ -27,7 +27,7 @@ export const navigation = [
     title: 'Supervision',
     items: [
       { to: '/alertes', label: 'Alertes', icon: Bell },
-      { to: '/statistiques', label: 'Statistiques', icon: BarChart3, soon: true },
+      { to: '/statistiques', label: 'Statistiques', icon: BarChart3 },
     ],
   },
 ]

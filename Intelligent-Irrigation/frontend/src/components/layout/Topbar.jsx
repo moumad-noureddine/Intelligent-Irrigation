@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext.jsx'
 import UserMenu from './UserMenu.jsx'
+import NotificationBell from './NotificationBell.jsx'
 
 export default function Topbar({ onMenu }) {
   const { user } = useAuth()
@@ -15,6 +16,7 @@ export default function Topbar({ onMenu }) {
         <span className="font-medium text-ink">{user?.nom_exploitation ?? 'Espace de travail'}</span>
       </p>
       <div className="ml-auto flex items-center gap-2">
+        <NotificationBell />
         <UserMenu />
       </div>
     </header>

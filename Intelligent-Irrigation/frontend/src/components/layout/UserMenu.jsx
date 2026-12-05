@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { LogOut, ChevronDown } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { LogOut, ChevronDown, UserRound } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '@/contexts/AuthContext.jsx'
 
 export default function UserMenu() {
@@ -39,6 +39,9 @@ export default function UserMenu() {
             <p className="truncate text-sm font-medium">{user.nom_complet}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
+          <Link to="/profil" onClick={() => setOpen(false)} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-ink hover:bg-canvas" role="menuitem">
+            <UserRound className="size-4" /> Mon profil
+          </Link>
           <button onClick={handleLogout} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-alert-700 hover:bg-alert-50" role="menuitem">
             <LogOut className="size-4" /> Se déconnecter
           </button>

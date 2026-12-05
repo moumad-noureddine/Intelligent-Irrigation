@@ -11,6 +11,19 @@ return [
     // while the previous one is not acknowledged.
     'dedoublonnage_alertes_heures' => (int) env('IRRIGATION_DEDOUBLONNAGE_HEURES', 6),
 
+    // Automatic irrigation is postponed when rain is likely within 24 h (%).
+    'seuil_probabilite_pluie' => (int) env('IRRIGATION_SEUIL_PLUIE', 60),
+
+    // Notify the farmer this many minutes before a scheduled irrigation.
+    'rappel_minutes' => (int) env('IRRIGATION_RAPPEL_MINUTES', 60),
+
+    // Weather provider: "simulation" (offline, default) or "open-meteo" (real API, no key).
+    'meteo' => [
+        'driver' => env('METEO_DRIVER', 'simulation'),
+        'ttl_minutes' => (int) env('METEO_TTL_MINUTES', 180),
+        'open_meteo_url' => 'https://api.open-meteo.com/v1/forecast',
+    ],
+
     // Simulator: soil-moisture gain per hour while a valve of the zone is open (%).
     'simulation_gain_humidite_par_heure' => 8.0,
 ];

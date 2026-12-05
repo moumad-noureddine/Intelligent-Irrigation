@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\PasswordRequest;
+use App\Http\Requests\Auth\ProfileRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -62,5 +64,23 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Déconnexion réussie.']);
+    }
+
+    /** PUT /auth/profile — UML Utilisateur.modifierProfil(). */
+    public function updateProfile(ProfileRequest $request): UserResource
+    {
+        $request->user()->update($request->validated());
+
+        return new UserResource($request->user()->refresh());
+    }
+
+    /** PUT /auth/password — other sessions (tokens) are revoked. */
+    public function updatePassword(PasswordRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update(['password' => $request->validated('password')]);
+        $user->tokens()->whereKeyNot($user->currentAccessToken()->id)->delete();
+
+        return response()->json(['message' => 'Mot de passe modifié. Les autres sessions ont été déconnectées.']);
     }
 }

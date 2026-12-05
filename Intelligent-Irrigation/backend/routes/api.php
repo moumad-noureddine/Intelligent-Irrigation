@@ -8,11 +8,14 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ElectrovanneController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\MesureController;
+use App\Http\Controllers\Api\MeteoController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ParcelleController;
 use App\Http\Controllers\Api\ProgrammationController;
 use App\Http\Controllers\Api\SeuilIrrigationController;
 use App\Http\Controllers\Api\SessionIrrigationController;
 use App\Http\Controllers\Api\SimulationController;
+use App\Http\Controllers\Api\StatistiqueController;
 use App\Http\Controllers\Api\ZoneIrrigationController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,8 +23,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | API routes — prefix /api
 |--------------------------------------------------------------------------
-| Day5: sensors, simulated readings, valves, thresholds, schedules,
-| irrigation operations, alerts and dashboard indicators.
+| Day6: + weather forecasts, in-app notifications, statistics and profile.
 */
 
 Route::get('/health', HealthController::class);
@@ -36,10 +38,14 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/auth/password', [AuthController::class, 'updatePassword']);
 
     Route::get('/dashboard', DashboardController::class);
+    Route::get('/statistiques', StatistiqueController::class);
 
     Route::apiResource('parcelles', ParcelleController::class);
+    Route::get('/parcelles/{parcelle}/meteo', [MeteoController::class, 'show']);
     Route::apiResource('zones', ZoneIrrigationController::class);
     Route::apiResource('cultures', CultureController::class);
 
@@ -65,6 +71,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/alertes', [AlerteController::class, 'index']);
     Route::patch('/alertes/{alerte}/acquitter', [AlerteController::class, 'acquitter']);
     Route::post('/alertes/acquitter-tout', [AlerteController::class, 'acquitterTout']);
+
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/{notification}/lue', [NotificationController::class, 'marquerLue']);
+    Route::post('/notifications/tout-lire', [NotificationController::class, 'toutLire']);
 
     Route::post('/simulation/mesures', [SimulationController::class, 'mesures']);
     Route::post('/simulation/cycle', [SimulationController::class, 'cycle']);

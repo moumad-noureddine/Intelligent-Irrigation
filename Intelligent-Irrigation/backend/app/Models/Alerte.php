@@ -7,6 +7,7 @@ use App\Enums\TypeAlerte;
 use App\Models\Concerns\AppartientAUnAgriculteur;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** UML: Alerte. */
@@ -47,6 +48,12 @@ class Alerte extends Model
     public function scopeAppartenantA(Builder $query, User $user): Builder
     {
         return $query->whereHas('parcelle', fn (Builder $q) => $q->where('user_id', $user->id));
+    }
+
+    /** UML composition Alerte ◆ Notification. */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
     }
 
     public function proprietaireId(): ?int

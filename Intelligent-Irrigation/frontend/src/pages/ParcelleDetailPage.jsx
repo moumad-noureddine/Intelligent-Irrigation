@@ -13,6 +13,7 @@ import ParcelleFormModal from '@/features/parcelles/ParcelleFormModal.jsx'
 import ZoneFormModal from '@/features/zones/ZoneFormModal.jsx'
 import CultureFormModal from '@/features/cultures/CultureFormModal.jsx'
 import SeuilFormModal from '@/features/seuils/SeuilFormModal.jsx'
+import MeteoCard from '@/features/meteo/MeteoCard.jsx'
 import RowActions from '@/components/ui/RowActions.jsx'
 import { seuilsService } from '@/services/seuilsService.js'
 import useFetch from '@/hooks/useFetch.js'
@@ -104,7 +105,9 @@ export default function ParcelleDetailPage() {
         </Card>
       </div>
 
-      <Card className="mt-5">
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <MeteoCard parcelleId={p.id} />
+      <Card>
         <CardHeader title="Seuils d'irrigation" subtitle="Plages acceptables des mesures ; hors plage → alerte, sol trop sec → irrigation automatique." action={<Button size="sm" variant="secondary" icon={Plus} onClick={() => { setSeuil(null); setModal('seuil') }}>Seuil</Button>} />
         {!seuils.data?.length ? (
           <EmptyState icon={Gauge} title="Aucun seuil configuré" />
@@ -121,6 +124,7 @@ export default function ParcelleDetailPage() {
           </ul>
         )}
       </Card>
+      </div>
 
       {modal === 'seuil' && <SeuilFormModal parcelleId={p.id} seuil={seuil} onClose={close} onSaved={() => { close(); notify('Seuil enregistré.'); seuils.reload() }} />}
       {modal === 'edit' && <ParcelleFormModal open parcelle={p} onClose={close} onSaved={saved('Parcelle mise à jour.')} />}

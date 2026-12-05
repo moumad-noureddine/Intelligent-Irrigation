@@ -20,7 +20,7 @@ class Programmation extends Model
 
     protected $fillable = [
         'zone_id', 'nom', 'recurrence', 'jours_semaine', 'date_debut', 'date_fin', 'heure_debut',
-        'duree_minutes', 'volume_cible_litres', 'actif', 'derniere_execution',
+        'duree_minutes', 'volume_cible_litres', 'actif', 'derniere_execution', 'dernier_rappel',
     ];
 
     protected function casts(): array
@@ -34,6 +34,7 @@ class Programmation extends Model
             'volume_cible_litres' => 'float',
             'actif' => 'boolean',
             'derniere_execution' => 'datetime',
+            'dernier_rappel' => 'datetime',
         ];
     }
 

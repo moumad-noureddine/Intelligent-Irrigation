@@ -1,26 +1,35 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import AppLayout from '@/layouts/AppLayout.jsx'
 import AuthLayout from '@/layouts/AuthLayout.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 import GuestRoute from './GuestRoute.jsx'
+import Spinner from '@/components/ui/Spinner.jsx'
 import LoginPage from '@/pages/auth/LoginPage.jsx'
 import RegisterPage from '@/pages/auth/RegisterPage.jsx'
-import DashboardPage from '@/pages/DashboardPage.jsx'
-import ModulePlaceholderPage from '@/pages/ModulePlaceholderPage.jsx'
 import NotFoundPage from '@/pages/NotFoundPage.jsx'
-import ParcellesPage from '@/pages/ParcellesPage.jsx'
-import ParcelleDetailPage from '@/pages/ParcelleDetailPage.jsx'
-import ZonesPage from '@/pages/ZonesPage.jsx'
-import CulturesPage from '@/pages/CulturesPage.jsx'
-import ZoneDetailPage from '@/pages/ZoneDetailPage.jsx'
-import CapteursPage from '@/pages/CapteursPage.jsx'
-import CapteurDetailPage from '@/pages/CapteurDetailPage.jsx'
-import ElectrovannesPage from '@/pages/ElectrovannesPage.jsx'
-import ProgrammationsPage from '@/pages/ProgrammationsPage.jsx'
-import OperationsPage from '@/pages/OperationsPage.jsx'
-import AlertesPage from '@/pages/AlertesPage.jsx'
 
-const upcoming = [['statistiques', 'Statistiques']]
+// Pages are loaded on demand (code splitting) to keep the initial bundle small.
+const DashboardPage = lazy(() => import('@/pages/DashboardPage.jsx'))
+const ParcellesPage = lazy(() => import('@/pages/ParcellesPage.jsx'))
+const ParcelleDetailPage = lazy(() => import('@/pages/ParcelleDetailPage.jsx'))
+const ZonesPage = lazy(() => import('@/pages/ZonesPage.jsx'))
+const ZoneDetailPage = lazy(() => import('@/pages/ZoneDetailPage.jsx'))
+const CulturesPage = lazy(() => import('@/pages/CulturesPage.jsx'))
+const CapteursPage = lazy(() => import('@/pages/CapteursPage.jsx'))
+const CapteurDetailPage = lazy(() => import('@/pages/CapteurDetailPage.jsx'))
+const ElectrovannesPage = lazy(() => import('@/pages/ElectrovannesPage.jsx'))
+const ProgrammationsPage = lazy(() => import('@/pages/ProgrammationsPage.jsx'))
+const OperationsPage = lazy(() => import('@/pages/OperationsPage.jsx'))
+const AlertesPage = lazy(() => import('@/pages/AlertesPage.jsx'))
+const StatistiquesPage = lazy(() => import('@/pages/StatistiquesPage.jsx'))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage.jsx'))
+
+const page = (Component) => (
+  <Suspense fallback={<div className="flex justify-center py-24"><Spinner /></div>}>
+    <Component />
+  </Suspense>
+)
 
 export default function AppRouter() {
   return (
@@ -31,25 +40,25 @@ export default function AppRouter() {
           <Route path="inscription" element={<RegisterPage />} />
         </Route>
       </Route>
+
       <Route element={<ProtectedRoute />}>
-      <Route element={<AppLayout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="parcelles" element={<ParcellesPage />} />
-        <Route path="parcelles/:id" element={<ParcelleDetailPage />} />
-        <Route path="zones" element={<ZonesPage />} />
-        <Route path="zones/:id" element={<ZoneDetailPage />} />
-        <Route path="cultures" element={<CulturesPage />} />
-        <Route path="capteurs" element={<CapteursPage />} />
-        <Route path="capteurs/:id" element={<CapteurDetailPage />} />
-        <Route path="electrovannes" element={<ElectrovannesPage />} />
-        <Route path="programmations" element={<ProgrammationsPage />} />
-        <Route path="operations" element={<OperationsPage />} />
-        <Route path="alertes" element={<AlertesPage />} />
-        {upcoming.map(([path, title]) => (
-          <Route key={path} path={path} element={<ModulePlaceholderPage title={title} />} />
-        ))}
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
+        <Route element={<AppLayout />}>
+          <Route index element={page(DashboardPage)} />
+          <Route path="parcelles" element={page(ParcellesPage)} />
+          <Route path="parcelles/:id" element={page(ParcelleDetailPage)} />
+          <Route path="zones" element={page(ZonesPage)} />
+          <Route path="zones/:id" element={page(ZoneDetailPage)} />
+          <Route path="cultures" element={page(CulturesPage)} />
+          <Route path="capteurs" element={page(CapteursPage)} />
+          <Route path="capteurs/:id" element={page(CapteurDetailPage)} />
+          <Route path="electrovannes" element={page(ElectrovannesPage)} />
+          <Route path="programmations" element={page(ProgrammationsPage)} />
+          <Route path="operations" element={page(OperationsPage)} />
+          <Route path="alertes" element={page(AlertesPage)} />
+          <Route path="statistiques" element={page(StatistiquesPage)} />
+          <Route path="profil" element={page(ProfilePage)} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Route>
     </Routes>
   )
