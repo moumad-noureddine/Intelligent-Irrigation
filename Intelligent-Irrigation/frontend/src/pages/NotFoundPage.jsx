@@ -7,7 +7,7 @@ export default function NotFoundPage() {
       <h1 className="mt-2 text-2xl font-semibold">Page introuvable</h1>
       <p className="mt-2 text-sm text-muted">La page demandée n'existe pas.</p>
       <Link to="/" className="mt-6 text-sm font-medium text-leaf-600 hover:underline">
-        Retour au tableau de bord
+        Retour à l'accueil
       </Link>
     </div>
   )

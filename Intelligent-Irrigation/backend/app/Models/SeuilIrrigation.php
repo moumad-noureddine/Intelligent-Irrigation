@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TypeCapteur;
 use App\Models\Concerns\AppartientAUnAgriculteur;
+use App\Models\Concerns\Journalise;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** UML: SeuilIrrigation — acceptable range of a quantity for a plot. */
 class SeuilIrrigation extends Model
 {
-    use AppartientAUnAgriculteur;
+    use AppartientAUnAgriculteur, Journalise;
 
     protected $table = 'seuils_irrigation';
 

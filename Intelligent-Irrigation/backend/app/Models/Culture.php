@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppartientAUnAgriculteur;
+use App\Models\Concerns\Journalise;
 use App\Enums\StatutCulture;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Crop grown on a plot (promotion of the UML attribute Parcelle.culture). */
 class Culture extends Model
 {
-    use AppartientAUnAgriculteur, HasFactory;
+    use AppartientAUnAgriculteur, HasFactory, Journalise;
 
     protected $table = 'cultures';
 

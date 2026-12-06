@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppartientAUnAgriculteur;
+use App\Models\Concerns\Journalise;
 use App\Enums\EtatEquipement;
 use App\Enums\TypeCapteur;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /** UML: Capteur. */
 class Capteur extends Model
 {
-    use AppartientAUnAgriculteur, HasFactory;
+    use AppartientAUnAgriculteur, HasFactory, Journalise;
 
     protected $table = 'capteurs';
 

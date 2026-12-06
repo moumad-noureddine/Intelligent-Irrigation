@@ -1,7 +1,6 @@
-import { LayoutDashboard, Map, Grid3x3, Sprout, Radio, CalendarClock, Droplets, BarChart3, ToggleRight, Bell } from 'lucide-react'
+import { LayoutDashboard, Map, Grid3x3, Sprout, Radio, CalendarClock, Droplets, BarChart3, ToggleRight, Bell, FileText, Users, ScrollText } from 'lucide-react'
 
-/** Sidebar entries. Modules not yet implemented are flagged `soon`. */
-export const navigation = [
+const agriculteur = [
   {
     title: 'Pilotage',
     items: [{ to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true }],
@@ -28,6 +27,20 @@ export const navigation = [
     items: [
       { to: '/alertes', label: 'Alertes', icon: Bell },
       { to: '/statistiques', label: 'Statistiques', icon: BarChart3 },
+      { to: '/rapports', label: 'Rapports', icon: FileText },
     ],
   },
 ]
+
+const administrateur = [
+  {
+    title: 'Administration',
+    items: [
+      { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
+      { to: '/admin/journaux', label: "Journal d'activité", icon: ScrollText },
+    ],
+  },
+]
+
+/** Sidebar entries depending on the role (UML actors Agriculteur / Administrateur). */
+export const navigationFor = (role) => (role === 'administrateur' ? administrateur : agriculteur)

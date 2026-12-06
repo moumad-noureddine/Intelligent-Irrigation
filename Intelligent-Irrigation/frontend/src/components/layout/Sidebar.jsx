@@ -1,9 +1,13 @@
 import { NavLink } from 'react-router'
 import { X } from 'lucide-react'
 import Brand from './Brand.jsx'
-import { navigation } from './navigation.js'
+import { navigationFor } from './navigation.js'
+import { useAuth } from '@/contexts/AuthContext.jsx'
 
 export default function Sidebar({ open, onClose }) {
+  const { user } = useAuth()
+  const navigation = navigationFor(user?.role)
+
   return (
     <>
       {/* Mobile backdrop */}

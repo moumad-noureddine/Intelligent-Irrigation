@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppartientAUnAgriculteur;
+use App\Models\Concerns\Journalise;
 use App\Enums\StatutParcelle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 /** UML: Parcelle. */
 class Parcelle extends Model
 {
-    use AppartientAUnAgriculteur, HasFactory;
+    use AppartientAUnAgriculteur, HasFactory, Journalise;
 
     protected $table = 'parcelles';
 

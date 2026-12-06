@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Recurrence;
 use App\Models\Concerns\AppartientAUnAgriculteur;
+use App\Models\Concerns\Journalise;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +15,7 @@ use Illuminate\Support\Carbon;
 /** UML: Programmation — irrigation schedule of a zone. */
 class Programmation extends Model
 {
-    use AppartientAUnAgriculteur;
+    use AppartientAUnAgriculteur, Journalise;
 
     protected $table = 'programmations';
 

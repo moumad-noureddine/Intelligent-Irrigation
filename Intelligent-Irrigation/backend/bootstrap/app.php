@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // API-only application: never redirect unauthenticated API calls to a
         // login page, a JSON 401 response is returned instead.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
+        $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(fn (IrrigationException $e) => response()->json(['message' => $e->getMessage()], 422));

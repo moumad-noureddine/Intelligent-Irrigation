@@ -24,8 +24,8 @@ export default function LoginPage() {
     setErrors({})
     setMessage(null)
     try {
-      await login(form)
-      navigate(location.state?.from?.pathname ?? '/', { replace: true })
+      const user = await login(form)
+      navigate(user.role === 'administrateur' ? '/admin/utilisateurs' : (location.state?.from?.pathname ?? '/'), { replace: true })
     } catch (error) {
       const fields = fieldErrors(error)
       setErrors(fields)
@@ -45,7 +45,16 @@ export default function LoginPage() {
         <Field label="Adresse e-mail" htmlFor="email" error={errors.email}>
           <Input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={update} error={errors.email} placeholder="vous@exemple.ma" />
         </Field>
-        <Field label="Mot de passe" htmlFor="password" error={errors.password}>
+        <Field
+          label={
+            <span className="flex items-center justify-between">
+              Mot de passe
+              <Link to="/mot-de-passe-oublie" className="text-xs font-normal text-leaf-600 hover:underline">Mot de passe oublié ?</Link>
+            </span>
+          }
+          htmlFor="password"
+          error={errors.password}
+        >
           <Input id="password" name="password" type="password" autoComplete="current-password" value={form.password} onChange={update} error={errors.password} />
         </Field>
         <Button type="submit" size="lg" className="w-full" loading={submitting} icon={LogIn}>

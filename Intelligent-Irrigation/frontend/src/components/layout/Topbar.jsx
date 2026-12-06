@@ -16,7 +16,7 @@ export default function Topbar({ onMenu }) {
         <span className="font-medium text-ink">{user?.nom_exploitation ?? 'Espace de travail'}</span>
       </p>
       <div className="ml-auto flex items-center gap-2">
-        <NotificationBell />
+        {user?.role === 'agriculteur' && <NotificationBell />}
         <UserMenu />
       </div>
     </header>

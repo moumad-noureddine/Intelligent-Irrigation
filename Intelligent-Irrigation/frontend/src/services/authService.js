@@ -15,3 +15,8 @@ export const authService = {
 authService.updateProfile = (payload) => http.put('/auth/profile', payload).then((r) => r.data.data)
 /** PUT /api/auth/password */
 authService.updatePassword = (payload) => http.put('/auth/password', payload).then((r) => r.data)
+
+/** POST /api/auth/forgot-password */
+authService.forgotPassword = (email) => http.post('/auth/forgot-password', { email }).then((r) => r.data)
+/** POST /api/auth/reset-password */
+authService.resetPassword = (payload) => http.post('/auth/reset-password', payload).then((r) => r.data)

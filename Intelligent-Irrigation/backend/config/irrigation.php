@@ -4,6 +4,9 @@
 | Business parameters of the irrigation engine (MoteurIrrigation).
 */
 return [
+    // First origin of FRONTEND_URL: used to build links sent by e-mail (password reset).
+    'frontend_url' => trim(explode(',', (string) env('FRONTEND_URL', 'http://localhost:5173'))[0]),
+
     // Duration (minutes) of an automatic irrigation started by the engine.
     'duree_automatique' => (int) env('IRRIGATION_DUREE_AUTO', 30),
 

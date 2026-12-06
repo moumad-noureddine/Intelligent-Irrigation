@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\NiveauGravite;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -9,6 +10,7 @@ use App\Http\Requests\Auth\PasswordRequest;
 use App\Http\Requests\Auth\ProfileRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
+use App\Models\JournalActivite;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,6 +26,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create([...$request->validated(), 'role' => Role::Agriculteur, 'actif' => true]);
+        JournalActivite::enregistrer('auth.inscription', $user->email, user: $user);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -36,6 +39,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->string('email'))->first();
 
         if (! $user || ! Hash::check($request->string('password'), $user->password)) {
+            JournalActivite::enregistrer('auth.echec_connexion', (string) $request->string('email'), NiveauGravite::Avertissement, $user);
             throw ValidationException::withMessages([
                 'email' => 'Ces identifiants ne correspondent à aucun compte.',
             ]);
@@ -46,6 +50,8 @@ class AuthController extends Controller
                 'email' => 'Ce compte a été désactivé par un administrateur.',
             ]);
         }
+
+        JournalActivite::enregistrer('auth.connexion', $user->email, user: $user);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -62,6 +68,7 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
+        JournalActivite::enregistrer('auth.deconnexion', $request->user()->email);
 
         return response()->json(['message' => 'Déconnexion réussie.']);
     }

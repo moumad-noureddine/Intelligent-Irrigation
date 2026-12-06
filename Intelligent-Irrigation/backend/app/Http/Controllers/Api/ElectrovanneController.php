@@ -10,6 +10,7 @@ use App\Http\Requests\OuvrirVanneRequest;
 use App\Http\Resources\ElectrovanneResource;
 use App\Http\Resources\SessionIrrigationResource;
 use App\Models\Electrovanne;
+use App\Models\JournalActivite;
 use App\Services\MoteurIrrigation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,7 @@ class ElectrovanneController extends Controller
         $session = $moteur->declencherIrrigation(
             $electrovanne, ModeIrrigation::Manuel, $request->integer('duree_minutes') ?: null, null, $request->input('notes')
         );
+        JournalActivite::enregistrer('irrigation.ouverture_manuelle', "Électrovanne {$electrovanne->reference} — session #{$session->id}");
 
         return (new SessionIrrigationResource($session->load('electrovanne.zone.parcelle')))->response()->setStatusCode(201);
     }

@@ -17,6 +17,7 @@ use App\Models\SeuilIrrigation;
 use App\Models\SessionIrrigation;
 use App\Models\ZoneIrrigation;
 use App\Policies\ProprietairePolicy;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,5 +38,10 @@ class AppServiceProvider extends ServiceProvider
             SeuilIrrigation::class, Programmation::class, SessionIrrigation::class, Alerte::class] as $model) {
             Gate::policy($model, ProprietairePolicy::class);
         }
+
+        // The password-reset e-mail points to the React page, not to a Blade view.
+        ResetPassword::createUrlUsing(function ($user, string $token) {
+            return config('irrigation.frontend_url').'/reinitialiser-mot-de-passe?token='.$token.'&email='.urlencode($user->email);
+        });
     }
 }

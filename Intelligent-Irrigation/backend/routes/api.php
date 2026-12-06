@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\JournalController;
+use App\Http\Controllers\Api\Admin\UtilisateurController;
 use App\Http\Controllers\Api\AlerteController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CapteurController;
@@ -11,7 +13,9 @@ use App\Http\Controllers\Api\MesureController;
 use App\Http\Controllers\Api\MeteoController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ParcelleController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProgrammationController;
+use App\Http\Controllers\Api\RapportController;
 use App\Http\Controllers\Api\SeuilIrrigationController;
 use App\Http\Controllers\Api\SessionIrrigationController;
 use App\Http\Controllers\Api\SimulationController;
@@ -23,7 +27,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | API routes — prefix /api
 |--------------------------------------------------------------------------
-| Day6: + weather forecasts, in-app notifications, statistics and profile.
+| Day7 (final): + reports (CSV/PDF), administration (users, activity log)
+| and password reset. See Documentation/API.md for the full reference.
 */
 
 Route::get('/health', HealthController::class);
@@ -32,6 +37,8 @@ Route::get('/health', HealthController::class);
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/forgot-password', [PasswordResetController::class, 'envoyerLien'])->middleware('throttle:5,1');
+    Route::post('/reset-password', [PasswordResetController::class, 'reinitialiser'])->middleware('throttle:10,1');
 });
 
 // Protected endpoints
@@ -76,6 +83,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/notifications/{notification}/lue', [NotificationController::class, 'marquerLue']);
     Route::post('/notifications/tout-lire', [NotificationController::class, 'toutLire']);
 
+    Route::get('/rapports', [RapportController::class, 'index']);
+    Route::post('/rapports', [RapportController::class, 'store']);
+    Route::get('/rapports/{rapport}/telecharger', [RapportController::class, 'telecharger']);
+    Route::delete('/rapports/{rapport}', [RapportController::class, 'destroy']);
+
     Route::post('/simulation/mesures', [SimulationController::class, 'mesures']);
     Route::post('/simulation/cycle', [SimulationController::class, 'cycle']);
+});
+
+// Administration (role: administrateur)
+Route::middleware(['auth:sanctum', 'role:administrateur'])->prefix('admin')->group(function () {
+    Route::get('/utilisateurs', [UtilisateurController::class, 'index']);
+    Route::patch('/utilisateurs/{user}', [UtilisateurController::class, 'update']);
+    Route::get('/journaux', [JournalController::class, 'index']);
 });

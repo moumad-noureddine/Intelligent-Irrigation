@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppartientAUnAgriculteur;
+use App\Models\Concerns\Journalise;
 use App\Enums\TypeIrrigation;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Irrigation zone (sector of a plot) — documented extension of the UML model. */
 class ZoneIrrigation extends Model
 {
-    use AppartientAUnAgriculteur, HasFactory;
+    use AppartientAUnAgriculteur, HasFactory, Journalise;
 
     protected $table = 'zones_irrigation';
 
