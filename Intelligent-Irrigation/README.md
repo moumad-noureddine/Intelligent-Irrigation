@@ -48,5 +48,3 @@ cd backend
 php artisan schedule:work
 ```
 Comptes : `agriculteur@irrigation.test`, `admin@irrigation.test` (mot de passe `password`).
-
-**Tests** : 47 tests / 246 assertions OK (SQLite et MySQL 8.4). `docker compose up` n'a pas pu être exécuté dans l'environnement de développement (pas de réseau pour les builds) : à vérifier sur votre poste.
